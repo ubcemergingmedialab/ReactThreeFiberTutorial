@@ -25,7 +25,7 @@ const Controls = () => {
 
 const Box = () => {
   const meshRef = useRef();
-  const [hover, setHover] = useState(false);
+  const [, setHover] = useState(false);
   const [active, setActive] = useState(false);
   const { xPosition, yPosition, zPosition, boxColor, rotationSpeed } = useControls({ xPosition: 0, yPosition: 0, zPosition: 0, boxColor: "#fff", rotationSpeed:0 })
   const props = useSpring({
