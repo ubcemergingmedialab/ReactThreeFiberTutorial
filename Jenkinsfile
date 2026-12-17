@@ -9,7 +9,7 @@ pipeline {
         // Stop a hung install from holding an executor
         timeout(time: 15, unit: 'MINUTES')
         // Same retention as the Unity Jenkinsfiles
-        buildDiscarder(logRotator(numToKeepStr: '25', artifactNumToKeepStr: '1'))
+        buildDiscarder(logRotator(numToKeepStr: '5', artifactNumToKeepStr: '1'))
     }
 
     environment {
@@ -52,6 +52,18 @@ pipeline {
                 archiveArtifacts artifacts: 'build/**/*',
                                  fingerprint: true,
                                  allowEmptyArchive: false
+            }
+        }
+    }
+    post {
+        cleanup {
+            // Delete the whole workspace after every build, node_modules included, so the
+            // agents don't run out of disk. cleanWs leaves the @tmp and @script folders next to
+            // the workspace, so those are removed too. A cleanup problem never fails the build.
+            catchError(buildResult: 'SUCCESS', stageResult: 'SUCCESS') {
+                cleanWs(deleteDirs: true, notFailBuild: true)
+                dir("${env.WORKSPACE}@tmp") { deleteDir() }
+                dir("${env.WORKSPACE}@script") { deleteDir() }
             }
         }
     }
